@@ -8,8 +8,9 @@ set(CMAKE_CXX_STANDARD 20)
 # Database library
 #
 add_library(simpledb_lib
-    src/blockId.cc
+    src/storage/blockId.cc
     src/common/byte_buffer.cc
+    src/storage/page.cc
 )
 
 target_include_directories(simpledb_lib PUBLIC src)
@@ -33,8 +34,9 @@ enable_testing()
 find_package(GTest REQUIRED)
 
 add_executable(simpledb_tests
-    tests/blockId_test.cc
+    tests/storage/blockId_test.cc
     tests/common/byte_buffer_test.cc
+    tests/storage/page_test.cc
 )
 
 target_link_libraries(simpledb_tests
