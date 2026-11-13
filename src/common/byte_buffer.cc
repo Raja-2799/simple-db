@@ -51,6 +51,10 @@ namespace simpledb {
     position_ = position;
   }
 
+  std::byte* ByteBuffer::data() { return byte_array_.data(); }
+
+  size_t ByteBuffer::size() const { return byte_array_.size(); }
+
   size_t ByteBuffer::get_position() const { return position_; }
 
 }  // namespace simpledb

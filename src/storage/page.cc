@@ -15,4 +15,9 @@ namespace simpledb {
     byte_buffer_.set_position(offset + sizeof(len));
     byte_buffer_.PutBytes(byte_buffer_.get_position(), bytes);
   }
+
+  ByteBuffer& Page::Contents() {
+    byte_buffer_.set_position(0);
+    return byte_buffer_;
+  }
 }  // namespace simpledb

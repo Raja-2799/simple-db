@@ -13,6 +13,10 @@ namespace simpledb {
     size_t get_position() const;
     void set_position(size_t position);
 
+    std::byte* data();
+
+    size_t size() const;
+
    private:
     std::vector<std::byte> byte_array_;
     size_t position_;

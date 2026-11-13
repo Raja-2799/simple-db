@@ -11,6 +11,7 @@ add_library(simpledb_lib
     src/storage/blockId.cc
     src/common/byte_buffer.cc
     src/storage/page.cc
+    src/storage/file_manager.cc
 )
 
 target_include_directories(simpledb_lib PUBLIC src)
@@ -37,6 +38,7 @@ add_executable(simpledb_tests
     tests/storage/blockId_test.cc
     tests/common/byte_buffer_test.cc
     tests/storage/page_test.cc
+    tests/storage/file_manager_test.cc
 )
 
 target_link_libraries(simpledb_tests
