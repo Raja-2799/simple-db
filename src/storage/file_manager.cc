@@ -16,7 +16,10 @@ namespace simpledb {
   }
 
   void FileManager::Read(const BlockId& block_id, Page& page) {
-    std::fstream& file = GetFile(block_id.file_name());
+    FileManager::FileStreamWithMutex& file_stream = GetFile(block_id.file_name());
+    std::fstream& file = file_stream.stream;
+
+    std::unique_lock<std::mutex> lock(file_stream.mutex);
     size_t offset = block_size_ * block_id.block_num();
 
     file.seekg(offset);
@@ -27,7 +30,10 @@ namespace simpledb {
   }
 
   void FileManager::Write(Page& page, const BlockId& block_id) {
-    std::fstream& file = GetFile(block_id.file_name());
+    FileManager::FileStreamWithMutex& file_stream = GetFile(block_id.file_name());
+    std::fstream& file = file_stream.stream;
+
+    std::unique_lock<std::mutex> lock(file_stream.mutex);
     size_t offset = block_size_ * block_id.block_num();
 
     file.seekp(offset);
@@ -41,13 +47,14 @@ namespace simpledb {
     return !std::filesystem::exists(db_directory);
   }
 
-  std::fstream& FileManager::GetFile(const std::string& file_name) {
+  FileManager::FileStreamWithMutex& FileManager::GetFile(const std::string& file_name) {
+    std::unique_lock<std::mutex> lock(files_mutex_);
     auto file_stream_iterator = open_files_.find(file_name);
     if (file_stream_iterator == open_files_.end()) {  // cache miss
       std::filesystem::path file_path = db_directory_ / file_name;
-      auto file_stream = std::make_unique<std::fstream>();
+      auto file_stream = std::make_unique<FileManager::FileStreamWithMutex>();
       // TODO - Handle file opening related exceptions.
-      file_stream->open(file_path, std::ios::in | std::ios::out | std::ios::binary);
+      file_stream->stream.open(file_path, std::ios::in | std::ios::out | std::ios::binary);
       auto [it, inserted] = open_files_.emplace(file_name, std::move(file_stream));
       return *(it->second);
     }

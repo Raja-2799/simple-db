@@ -1,4 +1,5 @@
 #include <filesystem>
+#include <fstream>
 
 #include "blockId.h"
 #include "page.h"
@@ -10,11 +11,16 @@ namespace simpledb {
     void Write(Page& page, const BlockId& block_id);
 
    private:
+    struct FileStreamWithMutex {
+      std::fstream stream;
+      std::mutex mutex;
+    };
     std::filesystem::path db_directory_;
     size_t block_size_;
-    std::unordered_map<std::string, std::unique_ptr<std::fstream>> open_files_;
+    std::unordered_map<std::string, std::unique_ptr<FileStreamWithMutex>> open_files_;
+    std::mutex files_mutex_;
 
     bool IsNew(const std::filesystem::path& db_directory);
-    std::fstream& GetFile(const std::string& file_name);
+    FileStreamWithMutex& GetFile(const std::string& file_name);
   };
 }  // namespace simpledb
