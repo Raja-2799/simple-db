@@ -9,6 +9,8 @@ namespace simpledb {
     FileManager(const std::filesystem::path& db_directory, size_t block_size);
     void Read(const BlockId& block_id, Page& page);
     void Write(Page& page, const BlockId& block_id);
+    std::size_t GetTotalBlocks(const std::string& file_name);
+    std::size_t BlockSize() const;
 
    private:
     struct FileStreamWithMutex {

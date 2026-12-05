@@ -1,3 +1,4 @@
+#pragma once
 #include "common/byte_buffer.h"
 namespace simpledb {
   class Page {

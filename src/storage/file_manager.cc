@@ -1,5 +1,3 @@
-#pragma once
-
 #include "file_manager.h"
 
 #include <fstream>
@@ -42,6 +40,16 @@ namespace simpledb {
 
     file.write(reinterpret_cast<char*>(contents.data()), block_size_);
   }
+
+  std::size_t FileManager::GetTotalBlocks(const std::string& file_name) {
+    FileManager::FileStreamWithMutex& file_with_mutex = GetFile(file_name);
+    std::unique_lock<std::mutex> lock(file_with_mutex.mutex);
+    const auto file_size = std::filesystem::file_size(db_directory_ / file_name);
+
+    return static_cast<std::size_t>(file_size / block_size_);
+  }
+
+  std::size_t FileManager::BlockSize() const { return block_size_; }
 
   bool FileManager::IsNew(const std::filesystem::path& db_directory) {
     return !std::filesystem::exists(db_directory);
