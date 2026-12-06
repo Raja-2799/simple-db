@@ -44,12 +44,26 @@ namespace simpledb {
   std::size_t FileManager::GetTotalBlocks(const std::string& file_name) {
     FileManager::FileStreamWithMutex& file_with_mutex = GetFile(file_name);
     std::unique_lock<std::mutex> lock(file_with_mutex.mutex);
-    const auto file_size = std::filesystem::file_size(db_directory_ / file_name);
 
-    return static_cast<std::size_t>(file_size / block_size_);
+    return GetTotalBlocksInternal(file_name);
   }
 
   std::size_t FileManager::BlockSize() const { return block_size_; }
+
+  BlockId FileManager::Append(const std::string& file_name) {
+    FileManager::FileStreamWithMutex& file_with_mutex = GetFile(file_name);
+    std::unique_lock<std::mutex> lock(file_with_mutex.mutex);
+
+    size_t new_block_num = GetTotalBlocksInternal(file_name);
+    BlockId block_id = BlockId(file_name, new_block_num);
+
+    // Allocate new page and write it
+    Page page = Page(block_size_);
+    std::fstream& file = file_with_mutex.stream;
+    file.seekp(new_block_num * block_size_);
+    file.write(reinterpret_cast<const char*>(page.Contents().data()), block_size_);
+    return block_id;
+  }
 
   bool FileManager::IsNew(const std::filesystem::path& db_directory) {
     return !std::filesystem::exists(db_directory);
@@ -67,6 +81,11 @@ namespace simpledb {
       return *(it->second);
     }
     return *file_stream_iterator->second;
+  }
+
+  size_t FileManager::GetTotalBlocksInternal(const std::string& file_name) {
+    const auto file_size = std::filesystem::file_size(db_directory_ / file_name);
+    return static_cast<std::size_t>(file_size / block_size_);
   }
 
 };  // namespace simpledb

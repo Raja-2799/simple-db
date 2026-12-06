@@ -11,6 +11,7 @@ namespace simpledb {
     void Write(Page& page, const BlockId& block_id);
     std::size_t GetTotalBlocks(const std::string& file_name);
     std::size_t BlockSize() const;
+    BlockId Append(const std::string& file_name);
 
    private:
     struct FileStreamWithMutex {
@@ -24,5 +25,8 @@ namespace simpledb {
 
     bool IsNew(const std::filesystem::path& db_directory);
     FileStreamWithMutex& GetFile(const std::string& file_name);
+    // Assumes caller already holds to mutex to the file resource, only can be used within
+    // FileManager
+    size_t GetTotalBlocksInternal(const std::string& file_name);
   };
 }  // namespace simpledb
