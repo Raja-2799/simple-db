@@ -20,4 +20,6 @@ namespace simpledb {
     byte_buffer_.set_position(0);
     return byte_buffer_;
   }
+
+  void Page::SetInt(size_t offset, int32_t data) { byte_buffer_.PutInt(offset, data); }
 }  // namespace simpledb

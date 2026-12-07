@@ -20,6 +20,6 @@ namespace simpledb {
     std::mutex mutex_;
 
     void Flush();
-    BlockId AppendNewBlock();
+    BlockId AppendNewBlock(const std::string& file_name);
   };
 }  // namespace simpledb

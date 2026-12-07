@@ -7,6 +7,7 @@ namespace simpledb {
     void PutBytes(size_t offset, const std::vector<std::byte>& bytes);
     std::vector<std::byte> GetBytes(size_t offset);
     ByteBuffer& Contents();
+    void SetInt(size_t offset, int32_t data);
 
    private:
     ByteBuffer byte_buffer_;

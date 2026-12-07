@@ -9,7 +9,13 @@ namespace simpledb {
     if (total_blocks == 0) {  // new file
 
     } else {
-      
     }
+  }
+
+  BlockId LogManager::AppendNewBlock(const std::string& file_name) {
+    BlockId block_id = file_manager_.Append(file_name);
+    log_page_.SetInt(0, file_manager_.BlockSize());
+    file_manager_.Write(log_page_, block_id);
+    return block_id;
   }
 }  // namespace simpledb
