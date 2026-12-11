@@ -22,4 +22,6 @@ namespace simpledb {
   }
 
   void Page::SetInt(size_t offset, int32_t data) { byte_buffer_.PutInt(offset, data); }
+
+  int32_t Page::GetInt(size_t offset) { byte_buffer_.GetInt(offset); }
 }  // namespace simpledb
